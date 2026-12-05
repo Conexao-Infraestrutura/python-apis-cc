@@ -18,10 +18,35 @@ class Post(BaseModel):
     title: str
     content: str
     published: bool = True
+<<<<<<< HEAD
+=======
+    rating: Optional[int] = None
+
+while True:
+    try:
+        conn = psycopg2.connect(
+            host='localhost',
+            database='fastapi',
+            user='postgres',
+            password='postgres',
+            cursor_factory=RealDictCursor
+        )
+        cursor = conn.cursor()
+        print('Connection OK')
+        break
+
+    except Exception as error:
+        print("Connection FAIL: ", error)
+        time.sleep(2)
+>>>>>>> refs/remotes/origin/main
 
 @app.get("/")
 def root():
     return {"message": "Welcome to my api"}
+
+@app.get("/sqlalchemy")
+def test_posts(db: Session = Depends(get_db)):
+    return {"status": "success"}
 
 @app.get("/posts")
 def test_posts(db: Session = Depends(get_db)):
