@@ -1,10 +1,16 @@
-from fastapi import FastAPI, Response, status, HTTPException
+from fastapi import FastAPI, Response, status, HTTPException, Depends
 from pydantic import BaseModel
 from typing import Optional
 from random import randrange
 import psycopg2
 from psycopg2.extras import RealDictCursor
 import time
+
+from sqlalchemy.orm import Session
+from . import models
+from .database import engine 
+models.Base.metadata.create_all(bind=engine)
+from .database import get_db
 
 app = FastAPI()
 
@@ -31,21 +37,13 @@ while True:
         print("Connection FAIL: ", error)
         time.sleep(2)
 
-
-
-def find_post(id):
-    for p in my_posts:
-        if p['id'] == id:
-            return p
-
-def find_index(id):
-    for i, p in enumerate(my_posts):
-        if p['id'] == id:
-            return i
-
 @app.get("/")
 def root():
     return {"message": "Welcome to my api"}
+
+@app.get("/sqlalchemy")
+def test_posts(db: Session = Depends(get_db)):
+    return {"status": "success"}
 
 @app.get("/posts")
 def get_posts():
