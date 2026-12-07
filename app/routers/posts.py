@@ -15,7 +15,7 @@ def test_posts(
     current_user: int = Depends(oauth.get_current_user)
 ):
 
-    posts = db.query(models.Post).all()
+    posts = db.query(models.Post).filter(models.Post.owner_id == current_user.id).all()
     return posts
 
 @router.get("/{id}", response_model=schemas.Post)
@@ -25,7 +25,9 @@ def get_post(
     current_user: int = Depends(oauth.get_current_user)
 ):
 
-    post = db.query(models.Post).filter(models.Post.id == id).first()
+    post = db.query(models.Post).filter(
+        (models.Post.id == id) & (models.Post.owner_id == current_user.id)
+    ).first()
 
     if not post:
         raise HTTPException(
@@ -41,7 +43,8 @@ def create_posts(
     db: Session = Depends(get_db),
     current_user: int = Depends(oauth.get_current_user)
 ):
-    new_post = models.Post(**post.dict())
+
+    new_post = models.Post(owner_id=current_user.id, **post.dict())
     db.add(new_post)
     db.commit()
     db.refresh(new_post)
@@ -54,15 +57,22 @@ def delete_post(
     current_user: int = Depends(oauth.get_current_user)
 ):
 
-    post = db.query(models.Post).filter(models.Post.id == id)
+    post_query = db.query(models.Post).filter(models.Post.id == id)
+    post_deleted = post_query.first()
 
-    if post.first() == None:
+    if not post_deleted:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Post with: {id} not found"
         )
 
-    post.delete(synchronize_session=False)
+    if post_deleted.owner_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized to perform this action"
+        )
+
+    post_query.delete(synchronize_session=False)
     db.commit()
 
     return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -81,6 +91,12 @@ def update_post(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Post with: {id} not found"
+        )
+
+    if post_updated.owner_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized to perform this action"
         )
 
     post_query.update(post.dict(), synchronize_session=False)

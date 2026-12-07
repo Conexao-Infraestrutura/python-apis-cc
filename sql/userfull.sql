@@ -84,7 +84,6 @@ DELETE FROM products WHERE id = 11 RETURNING *;
 UPDATE products SET name = 'flour tortilla', price = 40 WHERE id = 19;
 UPDATE products SET is_sale = True WHERE id = 21 RETURNING *;
 
-
 CREATE TABLE posts (
     id SERIAL PRIMARY KEY NOT NULL,
     title VARCHAR NOT NULL,
@@ -93,7 +92,21 @@ CREATE TABLE posts (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-INSERT INTO posts (title, content)
+ALTER TABLE posts ADD COLUMN user_id INTEGER NOT NULL;
+ALTER TABLE posts
+ADD CONSTRAINT posts_users_fkey
+FOREIGN KEY (user_id)
+REFERENCES users (id)
+ON DELETE CASCADE;
+
+INSERT INTO users (email, password) 
+VALUES ('master@hotmail.com', '$2b$12$GMwSCyIhIz9aPtqhAfW6COkOO6pZ7XaMHLViLVvus3bsmAAk5AoeW');
+INSERT INTO users (email, password) 
+VALUES ('gumball@hotmail.com', '$2b$12$jPMYni3JgLEJgNetocM6kenXynBbslwl7w1Mjy.kcR1wDfDJN1RN.');
+INSERT INTO users (email, password)
+VALUES ('nicole@hotmail.com', '$2b$12$XdUhBurzdVeh/J2N.1Weju6YCOhRtHIrPcjG709hbKVOCPa8vgZqO');
+
+INSERT INTO posts (title, content, owner_id)
 VALUES 
-    ('post 1', 'first post'),
-    ('post 2', 'second post');
+    ('post 1', 'first post', 2),
+    ('post 2', 'second post', 3);

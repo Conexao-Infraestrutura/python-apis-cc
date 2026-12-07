@@ -1,3 +1,4 @@
+pep8
 fastapi[all]
 email-validator
 sqlalchemy==1.4.23
