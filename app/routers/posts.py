@@ -2,7 +2,7 @@ from fastapi import Response, status, HTTPException, Depends, APIRouter
 from sqlalchemy.orm import Session
 from .. import models, schemas, oauth
 from ..database import get_db
-from typing import List
+from typing import List, Optional
 
 router = APIRouter(
     prefix="/posts",
@@ -12,10 +12,15 @@ router = APIRouter(
 @router.get("/", response_model=List[schemas.Post])
 def test_posts(
     db: Session = Depends(get_db),
-    current_user: int = Depends(oauth.get_current_user)
+    current_user: int = Depends(oauth.get_current_user),
+    limit: int = 10,
+    skip: int = 0,
+    search: Optional[str] = ""
 ):
 
-    posts = db.query(models.Post).filter(models.Post.owner_id == current_user.id).all()
+    posts = db.query(models.Post).filter(
+        (models.Post.owner_id == current_user.id) & (models.Post.title.contains(search))
+    ).limit(limit).offset(skip).all()
     return posts
 
 @router.get("/{id}", response_model=schemas.Post)
