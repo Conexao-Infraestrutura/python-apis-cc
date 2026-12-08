@@ -110,3 +110,38 @@ INSERT INTO posts (title, content, owner_id)
 VALUES 
     ('post 1', 'first post', 2),
     ('post 2', 'second post', 3);
+
+CREATE TABLE votes (
+    post_id INT,
+    user_id INT,
+    PRIMARY KEY (post_id, user_id)
+);
+
+ALTER TABLE votes
+ADD CONSTRAINT votes_posts_fk
+FOREIGN KEY (post_id)
+REFERENCES posts (id)
+ON DELETE CASCADE;
+
+ALTER TABLE votes
+ADD CONSTRAINT votes_users_fk
+FOREIGN KEY (user_id)
+REFERENCES users (id)
+ON DELETE CASCADE;
+
+INSERT INTO votes (post_id, user_id)
+VALUES 
+    ('5', '2'),
+    ('5', '3');
+
+SELECT users.id, users.email
+FROM posts
+LEFT JOIN users ON users.id = posts.owner_id;
+
+SELECT users.id
+FROM posts
+LEFT JOIN users ON posts.owner_id = users.id GROUP BY users.id;
+
+SELECT users.id, COUNT(posts.id)
+FROM posts
+RIGHT JOIN users ON posts.owner_id = users.id GROUP BY users.id;

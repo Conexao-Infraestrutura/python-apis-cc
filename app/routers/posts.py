@@ -1,5 +1,6 @@
 from fastapi import Response, status, HTTPException, Depends, APIRouter
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 from .. import models, schemas, oauth
 from ..database import get_db
 from typing import List, Optional
@@ -9,7 +10,7 @@ router = APIRouter(
     tags=['posts']
 )
 
-@router.get("/", response_model=List[schemas.Post])
+@router.get("/", response_model=List[schemas.PostOut])
 def test_posts(
     db: Session = Depends(get_db),
     current_user: int = Depends(oauth.get_current_user),
@@ -18,21 +19,32 @@ def test_posts(
     search: Optional[str] = ""
 ):
 
-    posts = db.query(models.Post).filter(
-        (models.Post.owner_id == current_user.id) & (models.Post.title.contains(search))
+    results = db.query(
+        models.Post, 
+        func.count(models.Vote.post_id).label("votes")
+    ).join(
+        models.Vote, models.Vote.post_id == models.Post.id,
+        isouter=True
+    ).group_by(models.Post.id).filter(
+        models.Post.title.contains(search)
     ).limit(limit).offset(skip).all()
-    return posts
 
-@router.get("/{id}", response_model=schemas.Post)
+    return results
+
+@router.get("/{id}", response_model=schemas.PostOut)
 def get_post(
-    id: int, response: Response,
+    id: int,
     db: Session = Depends(get_db),
     current_user: int = Depends(oauth.get_current_user)
 ):
 
-    post = db.query(models.Post).filter(
-        (models.Post.id == id) & (models.Post.owner_id == current_user.id)
-    ).first()
+    post = db.query(
+        models.Post, 
+        func.count(models.Vote.post_id).label("votes")
+    ).join(
+        models.Vote, models.Vote.post_id == models.Post.id,
+        isouter=True
+    ).group_by(models.Post.id).first()
 
     if not post:
         raise HTTPException(
