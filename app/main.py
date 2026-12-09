@@ -8,7 +8,9 @@ from .routers import (
     votes
 )
 
-models.Base.metadata.create_all(bind=engine)
+#models.Base.metadata.create_all(bind=engine) Create all tables by sqlalchemy
+# after alembic its not userfull more
+
 app = FastAPI()
 
 app.include_router(posts.router)
