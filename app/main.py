@@ -1,6 +1,6 @@
 from fastapi import FastAPI
-from . import models
-from .database import engine
+from fastapi.middleware.cors import CORSMiddleware
+
 from .routers import (
     posts, 
     users,
@@ -8,10 +8,15 @@ from .routers import (
     votes
 )
 
-#models.Base.metadata.create_all(bind=engine) Create all tables by sqlalchemy
-# after alembic its not userfull more
-
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.include_router(posts.router)
 app.include_router(users.router)

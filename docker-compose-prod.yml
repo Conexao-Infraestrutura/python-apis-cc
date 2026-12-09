@@ -1,0 +1,50 @@
+name: fastapicc-prod
+services:
+  postgres:
+    image: postgres:18
+    container_name: postgres-fastapicc-prod
+    restart: unless-stopped
+    environment:
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=fastapi
+    volumes:
+      - postgres-db-prod:/var/lib/postgresql
+    networks:
+      - fastapicc-net-prod
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d fastapi"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: fastapicc-prod
+    container_name: fastapicc-prod
+    restart: unless-stopped
+    depends_on: 
+      postgres:
+        condition: service_healthy
+    ports:
+      - "0.0.0.0:8000:8000"
+    environment:
+      - DB_HOSTNAME=postgres
+      - DB_PORT=5432
+      - DB_PASSWORD=postgres
+      - DB_NAME=fastapi
+      - DB_USERNAME=postgres
+      - SECRET_KEY=322a8555359cc1ee5a0fd9254160e55fed11ea56f779e6762b898456bdac2661
+      - ALGORITHM=HS256
+      - ACCESS_TOKEN_EXPIRE_MINUTES=1440
+    networks:
+      - fastapicc-net-prod
+
+volumes:
+  postgres-db-prod:
+    name: postgres-db-prod
+
+networks:
+  fastapicc-net-prod:
+    name: fastapicc-net-prod
+    driver: bridge
