@@ -70,5 +70,7 @@ jobs:
       
       - 
         name: test with pytest
+        env:
+          ENV: testing
         run: |
-          env=testing pytest tests/ 
+          pytest tests/ 
