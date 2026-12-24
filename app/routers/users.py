@@ -1,6 +1,6 @@
 from fastapi import status, HTTPException, Depends, APIRouter
 from sqlalchemy.orm import Session
-from .. import models, schemas, utils
+from .. import models, schemas, utils, oauth, config
 from ..database import get_db
 
 router = APIRouter(
@@ -9,7 +9,20 @@ router = APIRouter(
 )
 
 @router.post("/", status_code=status.HTTP_201_CREATED, response_model=schemas.UserOut)
-def create_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
+def create_user(
+    user: schemas.UserCreate,
+    db: Session = Depends(get_db),
+    current_user: int = Depends(oauth.get_current_user)
+):
+
+    ret_email = current_user.email
+    adm_email = config.sett.admu
+
+    if ret_email != adm_email:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This access is unothorized"
+        )
 
     hashed_password = utils.hash(user.password)
     user.password = hashed_password
@@ -22,7 +35,20 @@ def create_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
     return new_user
 
 @router.get("/{id}", response_model=schemas.UserOut)
-def get_user(id: int, db: Session = Depends(get_db)):
+def get_user(
+    id: int,
+    db: Session = Depends(get_db),
+    current_user: int = Depends(oauth.get_current_user)
+):
+
+    ret_email = current_user.email
+    adm_email = config.sett.admu
+
+    if ret_email != adm_email:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This access is unothorized"
+        )
 
     user = db.query(models.User).filter(models.User.id == id).first()
 

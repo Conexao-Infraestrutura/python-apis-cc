@@ -12,13 +12,18 @@ def test_root(client):
     assert res.json().get('message') == 'Welcome to my api'
     assert res.status_code == 200
 
-def test_create_user(client):
+def test_create_user_whitout_login(client):
     res = client.post("/users/", json={
         'email': 'joe@hotmail.com',
         'password': 'secret123'
     })
-    new_user = schemas.UserOut(**res.json())
-    assert new_user.email == 'joe@hotmail.com'
+    assert res.status_code == 401
+
+def test_create_user_adm_login(authorized_client_adm):
+    res = authorized_client_adm.post("/users/", json={
+        'email': 'joe@hotmail.com',
+        'password': 'secret123'
+    })
     assert res.status_code == 201
 
 def test_login_user(client, test_user):

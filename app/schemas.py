@@ -1,6 +1,6 @@
 from pydantic import BaseModel, EmailStr
 from pydantic.types import conint
-from typing import Optional, Annotated
+from typing import Optional, Annotated, Union
 from datetime import datetime
 
 class UserCreate(BaseModel):
@@ -45,7 +45,7 @@ class Token(BaseModel):
     token_type: str
 
 class TokenData(BaseModel):
-    id: Optional[str]
+    id: Optional[Union[str, int]] #FIXME
 
 class Vote(BaseModel):
     post_id: int

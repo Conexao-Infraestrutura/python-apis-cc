@@ -7,7 +7,7 @@ on:
 
 jobs:
 
-  build-deploy:
+  build-test:
 
     runs-on: ubuntu-latest
 
@@ -73,6 +73,8 @@ jobs:
           envkey_DB_PASS: ${{ secrets.TESTING_DB_PASS }}
           envkey_DB_NAME: ${{ secrets.TESTING_DB_NAME }}
           envkey_DB_USER: ${{ secrets.TESTING_DB_USER }}
+          envkey_ADMU: ${{ secrets.TESTING_ADMU }}
+          envkey_ADMP: ${{ secrets.TESTING_ADMP }}
           envkey_SKEY: ${{ steps.oak.outputs.token }}
           envkey_ALGO: ${{ secrets.ALGO }}
           envkey_TKEXP: ${{ secrets.TKEXP }}
@@ -87,3 +89,45 @@ jobs:
           ENV: testing
         run: |
           pytest --disable-warnings -xsv tests/ 
+
+  deploy:
+    
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - 
+        name: Pulling repo
+        uses: actions/checkout@v2
+
+      - 
+        name: Generate protect random oauthkey
+        id: oak
+        run: |
+          TOKEN=$(openssl rand -base64 32)
+          echo "::add-mask::$TOKEN"
+          echo "token=$TOKEN" >> $GITHUB_OUTPUT
+
+      -
+        name: Make envfile
+        uses: SpicyPizza/create-envfile@v2.0
+        with:
+          envkey_DB_HOST: ${{ secrets.PRODUCTION_DB_HOST}}
+          envkey_DB_PORT: ${{ secrets.PRODUCTION_DB_PORT }}
+          envkey_DB_PASS: ${{ secrets.PRODUCTION_DB_PASS }}
+          envkey_DB_NAME: ${{ secrets.PRODUCTION_DB_NAME }}
+          envkey_DB_USER: ${{ secrets.PRODUCTION_DB_USER }}
+          envkey_ADMU: ${{ secrets.PRODUCTION_ADMU }}
+          envkey_ADMP: ${{ secrets.PRODUCTION_ADMP }}
+          envkey_SKEY: ${{ steps.oak.outputs.token }}
+          envkey_ALGO: ${{ secrets.ALGO }}
+          envkey_TKEXP: ${{ secrets.TKEXP }}
+          file_name: .env.production
+          directory: .
+          fail_on_empty: true
+          sort_keys: false
+
+      - name: Deploy to Vercel Action
+        uses: BetaHuhn/deploy-to-vercel-action@v1
+        with:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}

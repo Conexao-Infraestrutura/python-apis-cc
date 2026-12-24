@@ -4,6 +4,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from app.main import app
 from app.config import sett
+from app.utils import hash
 from app.database import get_db, Base
 from app.oauth import create_access_token
 from app import models
@@ -46,25 +47,52 @@ def client(session):
     app.dependency_overrides[get_db] = override_get_db
     yield TestClient(app)
 
+# ====================== Create user at this point only be possible as superuser ====================== #
 @pytest.fixture
-def test_user(client):
+def test_user_adm(session):
+    new_adm_user = models.User(
+        email=sett.admu,
+        password=hash(sett.admp)
+    )
+    session.add(new_adm_user)
+    session.commit()
+    return new_adm_user.id
+
+@pytest.fixture
+def token_adm(test_user_adm):
+    return create_access_token(
+        {
+            "user_id": str(test_user_adm)
+        }
+    )
+
+@pytest.fixture
+def authorized_client_adm(token_adm):
+    return TestClient(
+        app,
+        headers={"Authorization": f"Bearer {token_adm}"}
+    )
+
+# ====================== Create user at this point only be possible as superuser ====================== #
+@pytest.fixture
+def test_user(authorized_client_adm):
     user_data = {
         'email': 'joe@hotmail.com',
         'password': 'secret123'
     }
-    res = client.post("/users/", json=user_data)
+    res = authorized_client_adm.post("/users/", json=user_data)
     assert res.status_code == 201
     new_user = res.json()
     new_user['password'] = user_data['password']
     return new_user
 
 @pytest.fixture
-def test_user2(client):
+def test_user2(authorized_client_adm):
     user_data = {
         'email': 'mark@hotmail.com',
         'password': 'secret123'
     }
-    res = client.post("/users/", json=user_data)
+    res = authorized_client_adm.post("/users/", json=user_data)
     assert res.status_code == 201
     new_user = res.json()
     new_user['password'] = user_data['password']

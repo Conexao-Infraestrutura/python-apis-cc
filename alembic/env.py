@@ -23,7 +23,10 @@ SQLALCHEMY_DATABASE_URL = "".join([
 ])
 
 config = context.config
+admp = sett.admp
 config.set_main_option("sqlalchemy.url", SQLALCHEMY_DATABASE_URL)
+config.attributes["admu"] = sett.admu
+config.attributes["admp"] = sett.admp
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.

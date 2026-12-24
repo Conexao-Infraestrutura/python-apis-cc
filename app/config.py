@@ -1,4 +1,5 @@
 from pydantic_settings import BaseSettings
+from typing import Optional
 import os
 
 LOCAL_ENV = os.getenv('ENV')
@@ -15,6 +16,8 @@ if LOCAL_ENV in ACCEPTABLE_ENV:
         skey: str
         algo: str
         tkexp: int
+        admu: str
+        admp: str
 
         class Config:
             env_file = f".env.{LOCAL_ENV}"
