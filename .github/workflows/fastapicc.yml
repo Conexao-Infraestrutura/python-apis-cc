@@ -20,7 +20,7 @@ jobs:
           registry: registry-1.docker.io
           image: postgres:18
           options: >-
-            -p ${{ secrets.TESTING_DB_USER }}:${{ secrets.TESTING_DB_USER }}
+            -p ${{ secrets.TESTING_DB_PORT }}:${{ secrets.TESTING_DB_PORT }}
             -e POSTGRES_USER=${{ secrets.TESTING_DB_USER }}
             -e POSTGRES_PASSWORD=${{ secrets.TESTING_DB_PASS }}
             -e POSTGRES_DB=${{ secrets.TESTING_DB_NAME }}
