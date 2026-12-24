@@ -86,4 +86,4 @@ jobs:
         env:
           ENV: testing
         run: |
-          pytest tests/ 
+          pytest --disable-warnings -xsv tests/ 
