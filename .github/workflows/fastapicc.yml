@@ -17,15 +17,14 @@ jobs:
         name: Create a secured PG
         uses: addnab/docker-run-action@v3
         with:
-          registry: registry-1.docker.io 
+          registry: registry-1.docker.io
           image: postgres:18
           options: >-
-            -e POSTGRES_PASSWORD: ${{ secrets.TESTING_DB_PASS }}
-            -e POSTGRES_DB: ${{ secrets.TESTING_DB_NAME }}
-          run: |
-            --health-cmd pg_isready \
-            --health-interval 10s \
-            --health-timeout 5s \
+            -e POSTGRES_PASSWORD=${{ secrets.TESTING_DB_PASS }}
+            -e POSTGRES_DB=${{ secrets.TESTING_DB_NAME }}
+            --health-cmd pg_isready
+            --health-interval 10s
+            --health-timeout 5s
             --health-retries 5
 
       - 
