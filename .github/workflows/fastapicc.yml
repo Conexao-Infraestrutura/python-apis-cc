@@ -39,33 +39,36 @@ jobs:
         name: Make envfile
         uses: SpicyPizza/create-envfile@v2.0
         with:
-          DB_HOST: ${{ secrets.TESTING_DB_HOST}}
-          DB_PORT: ${{ secrets.TESTING_DB_PORT }}
-          DB_PASS: ${{ secrets.TESTING_DB_PASS }}
-          DB_NAME: ${{ secrets.TESTING_DB_NAME }}
-          DB_USER: ${{ secrets.TESTING_DB_USER }}
-          SKEY: ${{ steps.oak.outputs.token }}
-          ALGO: ${{ secrets.TESTING_DB_NAME }}
-          TKEXP: ${{ secrets.TESTING_DB_NAME }}
+          envkey_DB_HOST: ${{ secrets.TESTING_DB_HOST}}
+          envkey_DB_PORT: ${{ secrets.TESTING_DB_PORT }}
+          envkey_DB_PASS: ${{ secrets.TESTING_DB_PASS }}
+          envkey_DB_NAME: ${{ secrets.TESTING_DB_NAME }}
+          envkey_DB_USER: ${{ secrets.TESTING_DB_USER }}
+          envkey_SKEY: ${{ steps.oak.outputs.token }}
+          envkey_ALGO: ${{ secrets.TESTING_DB_NAME }}
+          envkey_TKEXP: ${{ secrets.TESTING_DB_NAME }}
           file_name: .env.testing
 
+      - 
+        name: pulling repo
+        uses: actions/checkout@v2
 
-      # - name: pulling repo
-      #   uses: actions/checkout@v2
+      - 
+        name: setup python
+        uses: actions/setup-python@v2
+        with:
+          python-version: "3.11"
 
-      # - name: setup python
-      #   uses: actions/setup-python@v2
-      #   with:
-      #     python-version: "3.11"
+      - 
+        name: upgrade pip
+        run: python -m pip install --upgrade pip
 
-      # - name: upgrade pip
-      #   run: python -m pip install --upgrade pip
+      - 
+        name: installing req
+        run: pip install -r requirements.txt
 
-      # - name: installing req
-      #   run: pip install -r requirements.txt
-
-
-      # - name: test with pytest
-      #   run: |
-      #     pip install pytest
-      #     pytest 
+      - 
+        name: test with pytest
+        run: |
+          pip install pytest
+          pytest 
