@@ -1,16 +1,25 @@
 from pydantic_settings import BaseSettings
+import os
 
-class Settings(BaseSettings):
-    db_hostname: str
-    db_port: str
-    db_password: str
-    db_name: str
-    db_username: str
-    secret_key: str
-    algorithm: str
-    access_token_expire_minutes: int
+LOCAL_ENV = os.getenv('ENV')
+ACCEPTABLE_ENV = ['development', 'production', 'testing']
 
-    class Config:
-        env_file = ".env"
+if LOCAL_ENV in ACCEPTABLE_ENV:
 
-settings = Settings()
+    class Sett(BaseSettings):
+        db_host: str
+        db_port: str
+        db_pass: str
+        db_name: str
+        db_user: str
+        skey: str
+        algo: str
+        tkexp: int
+
+        class Config:
+            env_file = f".env.{LOCAL_ENV}"
+
+    sett = Sett()
+
+else:
+    print(f"Message:Error to set environment, use: .env. + {ACCEPTABLE_ENV} to start the application")

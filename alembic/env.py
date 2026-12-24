@@ -5,15 +5,25 @@ from sqlalchemy import pool
 
 from alembic import context
 from app.models import Base
-from app.config import settings
+from app.config import sett
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
+SQLALCHEMY_DATABASE_URL = "".join([
+    "postgresql+psycopg2://",
+    sett.db_user,
+    ":",
+    sett.db_pass,
+    "@",
+    sett.db_host,
+    ":",
+    sett.db_port,
+    "/",
+    sett.db_name
+])
+
 config = context.config
-config.set_main_option(
-    "sqlalchemy.url",
-    f"postgresql+psycopg2://{settings.db_username}:{settings.db_password}@{settings.db_hostname}:{settings.db_port}/{settings.db_name}"
-)
+config.set_main_option("sqlalchemy.url", SQLALCHEMY_DATABASE_URL)
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.

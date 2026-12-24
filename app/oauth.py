@@ -4,13 +4,13 @@ from jose import JWTError, jwt
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta, timezone
 from . import schemas, database, models
-from .config import settings
+from .config import sett
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl='login')
 
-SECRET_KEY = settings.secret_key
-ALGORITHM = settings.algorithm
-ACCESS_TOKEN_EXPIRE_MINUTES = settings.access_token_expire_minutes
+SECRET_KEY = sett.skey
+ALGORITHM = sett.algo
+ACCESS_TOKEN_EXPIRE_MINUTES = sett.tkexp
 
 def create_access_token(data: dict):
     

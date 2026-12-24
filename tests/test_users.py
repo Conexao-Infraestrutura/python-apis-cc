@@ -1,7 +1,7 @@
 import pytest
 from jose import jwt
 from app import schemas
-from app.config import settings
+from app.config import sett
 
 # ====================== PYtest ====================== #
 # run on root project always
@@ -29,7 +29,7 @@ def test_login_user(client, test_user):
             'password': test_user['password']
         })
     login_res = schemas.Token(**res.json())
-    payload = jwt.decode(login_res.access_token, settings.secret_key, algorithms=[settings.algorithm])
+    payload = jwt.decode(login_res.access_token, sett.skey, algorithms=[sett.algo])
     id = payload.get('user_id')
     assert id == test_user['id']
     assert login_res.token_type == 'bearer'
