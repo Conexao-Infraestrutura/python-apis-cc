@@ -20,7 +20,7 @@ jobs:
           registry: registry-1.docker.io
           image: postgres:18
           options: >-
-            -p 0.0.0.0:5432:5432
+            -p ${{ secrets.TESTING_DB_USER }}:${{ secrets.TESTING_DB_USER }}
             -e POSTGRES_USER=${{ secrets.TESTING_DB_USER }}
             -e POSTGRES_PASSWORD=${{ secrets.TESTING_DB_PASS }}
             -e POSTGRES_DB=${{ secrets.TESTING_DB_NAME }}
@@ -30,17 +30,17 @@ jobs:
         shell: bash
         run: |
           sudo apt-get update && sudo apt-get install -y postgresql-client
-          for t in $(seq 1 5)
+          for t in $(seq 1 30)
           do
-            if pg_isready -h localhost -p 5432 -U postgres
+            if pg_isready -h ${{ secrets.TESTING_DB_HOST }} -p ${{ secrets.TESTING_DB_PORT }} -U ${{ secrets.TESTING_DB_USER }}
             then
               exit 0
             else
-              sleep 1
+              sleep 2
             fi
           done
           exit 1
-          
+
       - 
         name: Generate protect random oauthkey
         id: oak
