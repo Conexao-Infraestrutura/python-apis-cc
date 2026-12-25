@@ -7,5 +7,5 @@
       "maxDuration": 60
     }
   },
-  "buildCommand": "alembic upgrade head"
+  "buildCommand": "ENV=production alembic upgrade head"
 }
