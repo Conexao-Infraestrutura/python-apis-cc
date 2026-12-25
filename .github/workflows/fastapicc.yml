@@ -91,7 +91,8 @@ jobs:
           pytest --disable-warnings -xsv tests/ 
 
   deploy:
-    
+
+    needs: build-test
     runs-on: ubuntu-latest
 
     steps:
@@ -128,6 +129,9 @@ jobs:
           sort_keys: false
 
       - name: Deploy to Vercel Action
-        uses: BetaHuhn/deploy-to-vercel-action@v1
-        with:
+        env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          npm install -g vercel@latest
+          vercel link --yes --project python-apis-cc --scope conexinfra
+          vercel deploy --prod
