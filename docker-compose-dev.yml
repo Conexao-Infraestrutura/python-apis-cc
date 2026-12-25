@@ -1,44 +1,40 @@
 name: fastapicc-dev
 services:
-  postgres:
+  postgres-fastapicc-dev:
     image: postgres:18
     container_name: postgres-fastapicc-dev
     environment:
       - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=fastapi
+      - POSTGRES_USER=postgres
     volumes:
       - postgres-db-dev:/var/lib/postgresql
     networks:
       - fastapicc-net-dev
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d fastapi"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
       interval: 5s
       timeout: 5s
       retries: 3
-  api:
+  backend-fastapicc-dev:
     build:
       context: .
       dockerfile: Dockerfile
     image: fastapicc-dev
     container_name: fastapicc-dev
     depends_on: 
-      postgres:
+      postgres-fastapicc-dev:
         condition: service_healthy
     ports:
       - "0.0.0.0:9000:8000"
     networks:
       - fastapicc-net-dev
     environment:
-      - DB_HOSTNAME=postgres
-      - DB_PORT=5432
-      - DB_PASSWORD=postgres
-      - DB_NAME=fastapi
-      - DB_USERNAME=postgres
-      - SECRET_KEY=322a8555359cc1ee5a0fd9254160e55fed11ea56f779e6762b898456bdac2661
-      - ALGORITHM=HS256
-      - ACCESS_TOKEN_EXPIRE_MINUTES=1440
+      - ENV=development
+      - DB_HOST=postgres-fastapicc-dev
+      - DB_USER=postgres
+      - DB_PASS=postgres
     volumes:
-      - ./:/usr/src/app:ro
+      - ./:/usr/src:ro
     command: sh -c "alembic upgrade head && python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
 
 volumes:

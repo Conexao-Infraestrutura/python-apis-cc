@@ -1,22 +1,27 @@
 name: fastapicc-prod
 services:
-  postgres:
+  postgres-fastapicc-prod:
     image: postgres:18
     container_name: postgres-fastapicc-prod
     restart: unless-stopped
     environment:
-      - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=fastapi
+      - POSTGRES_USER=rLIdfPBzcW7PlZrsi5o32pPmMIbZLlMU
+      - POSTGRES_PASSWORD=yoAXOY9sZjZGHVwrzZOGepPE56ZCJvAr
     volumes:
       - postgres-db-prod:/var/lib/postgresql
     networks:
       - fastapicc-net-prod
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d fastapi"]
+      test: ["CMD-SHELL", "pg_isready -U rLIdfPBzcW7PlZrsi5o32pPmMIbZLlMU -d template1"]
       interval: 5s
       timeout: 5s
       retries: 3
-  api:
+    command: [
+      "-c", "ssl=on",
+      "-c", "ssl_cert_file=/etc/ssl/certs/ssl-cert-snakeoil.pem",
+      "-c", "ssl_key_file=/etc/ssl/private/ssl-cert-snakeoil.key"
+      ]
+  backend-fastapicc-prod:
     build:
       context: .
       dockerfile: Dockerfile
@@ -24,19 +29,14 @@ services:
     container_name: fastapicc-prod
     restart: unless-stopped
     depends_on: 
-      postgres:
+      postgres-fastapicc-prod:
         condition: service_healthy
     ports:
       - "0.0.0.0:8000:8000"
     environment:
-      - DB_HOSTNAME=postgres
-      - DB_PORT=5432
-      - DB_PASSWORD=postgres
-      - DB_NAME=fastapi
-      - DB_USERNAME=postgres
-      - SECRET_KEY=322a8555359cc1ee5a0fd9254160e55fed11ea56f779e6762b898456bdac2661
-      - ALGORITHM=HS256
-      - ACCESS_TOKEN_EXPIRE_MINUTES=1440
+      - DB_HOST=postgres-fastapicc-prod
+      - DB_USER=rLIdfPBzcW7PlZrsi5o32pPmMIbZLlMU
+      - DB_PASS=yoAXOY9sZjZGHVwrzZOGepPE56ZCJvAr
     networks:
       - fastapicc-net-prod
 
