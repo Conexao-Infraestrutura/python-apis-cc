@@ -24,6 +24,6 @@ app.include_router(users.router)
 app.include_router(auth.router)
 app.include_router(votes.router)
 
-@app.get("/")
+@app.get("/", response_class=FileResponse)
 def root():
-    return FileResponse("static/logo.png", media_type="image/png")
+    return FileResponse("app/static/logo.png", media_type="image/png")

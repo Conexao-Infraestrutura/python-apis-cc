@@ -9,8 +9,8 @@ from app.config import sett
 
 def test_root(client):
     res = client.get("/")
-    assert res.json().get('message') == 'Welcome to my api'
     assert res.status_code == 200
+    assert res.headers["content-type"] == "image/png"
 
 def test_create_user_whitout_login(client):
     res = client.post("/users/", json={
