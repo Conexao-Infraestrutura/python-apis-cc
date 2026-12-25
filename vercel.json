@@ -1,8 +1,11 @@
 {
+	"env": {
+    "ENV": "production"
+  },
   "functions": {
     "app/main.py": {
       "maxDuration": 60
     }
   },
-  "buildCommand": "ENV=production alembic upgrade head"
+  "buildCommand": "alembic upgrade head"
 }
