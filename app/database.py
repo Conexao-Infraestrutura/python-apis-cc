@@ -14,7 +14,8 @@ SQLALCHEMY_DATABASE_URL = "".join([
     ":",
     sett.db_port,
     "/",
-    sett.db_name
+    sett.db_name,
+    "?sslmode=require"
 ])
 
 engine = create_engine(SQLALCHEMY_DATABASE_URL)

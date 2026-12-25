@@ -19,7 +19,8 @@ SQLALCHEMY_DATABASE_URL = "".join([
     ":",
     sett.db_port,
     "/",
-    sett.db_name
+    sett.db_name,
+    "?sslmode=require"
 ])
 
 config = context.config
