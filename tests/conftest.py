@@ -8,9 +8,11 @@ from app.utils import hash
 from app.database import get_db, Base
 from app.oauth import create_access_token
 from app import models
+import os
 
 # ====================== Overide default database to a test_database ====================== #
 SQLALCHEMY_DATABASE_URL = db_conn()
+TARGET = os.getenv('TARGET', None)
 
 engine = create_engine(SQLALCHEMY_DATABASE_URL)
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
@@ -34,8 +36,13 @@ def client(session):
             yield session
         finally:
             session.close()
+    
     app.dependency_overrides[get_db] = override_get_db
-    yield TestClient(app)
+    
+    if TARGET:
+        yield TestClient(app, base_url=TARGET)
+    else:
+        yield TestClient(app)
 
 # ====================== Create user at this point only be possible as superuser ====================== #
 @pytest.fixture

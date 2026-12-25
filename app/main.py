@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 from .routers import (
     posts, 
@@ -25,4 +26,4 @@ app.include_router(votes.router)
 
 @app.get("/")
 def root():
-    return {"message": "Welcome to my api"}
+    return FileResponse("static/logo.png", media_type="image/png")
