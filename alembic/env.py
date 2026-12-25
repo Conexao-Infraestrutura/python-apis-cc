@@ -5,23 +5,9 @@ from sqlalchemy import pool
 
 from alembic import context
 from app.models import Base
-from app.config import sett
+from app.config import db_conn, sett
 
-# this is the Alembic Config object, which provides
-# access to the values within the .ini file in use.
-SQLALCHEMY_DATABASE_URL = "".join([
-    "postgresql+psycopg2://",
-    sett.db_user,
-    ":",
-    sett.db_pass,
-    "@",
-    sett.db_host,
-    ":",
-    sett.db_port,
-    "/",
-    sett.db_name,
-    "?sslmode=require"
-])
+SQLALCHEMY_DATABASE_URL = db_conn()
 
 config = context.config
 admp = sett.admp

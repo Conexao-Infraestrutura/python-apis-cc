@@ -73,6 +73,7 @@ jobs:
           envkey_DB_PASS: ${{ secrets.TESTING_DB_PASS }}
           envkey_DB_NAME: ${{ secrets.TESTING_DB_NAME }}
           envkey_DB_USER: ${{ secrets.TESTING_DB_USER }}
+          envkey_DB_SSL: ${{ secrets.TESTING_DB_SSL }}
           envkey_ADMU: ${{ secrets.TESTING_ADMU }}
           envkey_ADMP: ${{ secrets.TESTING_ADMP }}
           envkey_SKEY: ${{ steps.oak.outputs.token }}
@@ -118,6 +119,7 @@ jobs:
           envkey_DB_PASS: ${{ secrets.PRODUCTION_DB_PASS }}
           envkey_DB_NAME: ${{ secrets.PRODUCTION_DB_NAME }}
           envkey_DB_USER: ${{ secrets.PRODUCTION_DB_USER }}
+          envkey_DB_SSL: ${{ secrets.PRODUCTION_DB_SSL }}
           envkey_ADMU: ${{ secrets.PRODUCTION_ADMU }}
           envkey_ADMP: ${{ secrets.PRODUCTION_ADMP }}
           envkey_SKEY: ${{ steps.oak.outputs.token }}

@@ -3,25 +3,15 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from app.main import app
-from app.config import sett
+from app.config import sett, db_conn
 from app.utils import hash
 from app.database import get_db, Base
 from app.oauth import create_access_token
 from app import models
 
 # ====================== Overide default database to a test_database ====================== #
-SQLALCHEMY_DATABASE_URL = "".join([
-    "postgresql+psycopg2://",
-    sett.db_user,
-    ":",
-    sett.db_pass,
-    "@",
-    sett.db_host,
-    ":",
-    sett.db_port,
-    "/",
-    sett.db_name
-])
+SQLALCHEMY_DATABASE_URL = db_conn()
+
 engine = create_engine(SQLALCHEMY_DATABASE_URL)
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base.metadata.create_all(bind=engine)

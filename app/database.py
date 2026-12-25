@@ -2,21 +2,9 @@ from sqlalchemy import create_engine
 from sqlalchemy_utils import database_exists, create_database
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
-from .config import sett
+from .config import db_conn
 
-SQLALCHEMY_DATABASE_URL = "".join([
-    "postgresql+psycopg2://",
-    sett.db_user,
-    ":",
-    sett.db_pass,
-    "@",
-    sett.db_host,
-    ":",
-    sett.db_port,
-    "/",
-    sett.db_name,
-    "?sslmode=require"
-])
+SQLALCHEMY_DATABASE_URL = db_conn()
 
 engine = create_engine(SQLALCHEMY_DATABASE_URL)
 
